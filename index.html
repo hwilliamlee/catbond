@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Catastrophe Bond Return Drivers</title>
+  <link rel="icon" href="data:,"><!-- ponytail: suppress default /favicon.ico request — page ships server-less, no icon asset -->
+
+  <!-- Token baseline (committed) + this page's component stylesheet.
+       explainer.css is authored in plan 02 (Task 0); the <link> is wired
+       here now per plan 01 Task 1. Until then the page is shell + data only. -->
+  <link rel="stylesheet" href="styles/globals.css">
+  <link rel="stylesheet" href="styles/explainer.css">
+
+  <!--
+    EVIDENCE ISLAND — the single source of truth for every visible claim/number.
+    render.js (plan 02) reads this by id="claims" + type="application/json" and
+    composes every displayed string from these records. NO canonical numeric
+    literal appears anywhere in markup outside this island; string fields
+    reference canonical magnitudes by {claim_id} token, and check-evidence.js
+    enforces that (its raw-source scan flags any canonical literal typed here).
+
+    TWO distinct, both-user-visible number sets (do not conflate):
+      CANONICAL (precise) — each lives EXACTLY ONCE as a numeric `value`:
+        ev.insurance_yield · ev.el · ev.underwriting_margin
+        wf.collateral_yield (shared with the rounded set) · ev.total
+      ROUNDED DISPLAY (waterfall bars) — distinct, each carries rounds_from:
+        wf.risk_premium    (rounds_from ev.insurance_yield)
+        wf.expected_loss   (rounds_from ev.el)
+        wf.total           (rounds_from ev.total)
+        wf.collateral_yield (same number in both sets — NOT a rounding)
+  -->
+  <script type="application/json" id="claims">
+[
+  {
+    "claim_id": "wf.collateral_yield",
+    "kind": "number",
+    "value": 4.1,
+    "value_ref": null,
+    "magnitude_ref": null,
+    "rounds_from": null,
+    "sign": "+",
+    "unit": "%",
+    "name": "Collateral yield",
+    "primer_ref": "[W4]",
+    "future_ec_id": "EC-047",
+    "source_line": "Lane Financial, early-2025 (primer §4 / Part VI)",
+    "confidence": "Confirmed",
+    "basis_note": "The risk-free (SOFR / T-bill) yield earned on the cash held in trust; the collateral leg of the two-engine return. This is the same number in both the precise build-up and the rounded waterfall bar (it is not a rounding).",
+    "replacement_status": "final",
+    "counts_in_banner": "yes",
+    "disposition": "backed-with-caveat",
+    "visible_caveat": "single-outlet (Artemis relaying Lane)",
+    "is_diagnostic": false
+  },
+  {
+    "claim_id": "wf.risk_premium",
+    "kind": "number",
+    "value": 6.6,
+    "value_ref": null,
+    "magnitude_ref": null,
+    "rounds_from": "ev.insurance_yield",
+    "sign": "+",
+    "unit": "%",
+    "name": "Insurance yield (gross spread)",
+    "primer_ref": "[W4]",
+    "future_ec_id": "EC-047",
+    "source_line": "Lane Financial, early-2025 (primer §4 / Part VI)",
+    "confidence": "Confirmed",
+    "basis_note": "The gross insurance-yield (spread) leg of the same early-2025 Lane basis, rounded for the waterfall bar. This is NOT a split of the {ev.insurance_yield} yield by any collateral share, the collateral leg is a separate engine, not a slice of this one.",
+    "replacement_status": "final",
+    "counts_in_banner": "yes",
+    "disposition": "backed-with-caveat",
+    "visible_caveat": "single-outlet (Artemis relaying Lane)",
+    "is_diagnostic": false
+  },
+  {
+    "claim_id": "wf.expected_loss",
+    "kind": "number",
+    "value": 2.3,
+    "value_ref": null,
+    "magnitude_ref": null,
+    "rounds_from": "ev.el",
+    "sign": "-",
+    "unit": "%",
+    "name": "Expected loss",
+    "primer_ref": "[W4]",
+    "future_ec_id": "EC-048",
+    "source_line": "Lane Financial, early-2025 (primer §4 / Part VI)",
+    "confidence": "Confirmed",
+    "basis_note": "The modeled probability-weighted average annual loss subtracted from the gross spread, rounded for the waterfall bar. Rounds from the precise {ev.el} expected-loss figure.",
+    "replacement_status": "final",
+    "counts_in_banner": "yes",
+    "disposition": "backed-with-caveat",
+    "visible_caveat": "single-outlet (Artemis relaying Lane)",
+    "is_diagnostic": false
+  },
+  {
+    "claim_id": "wf.total",
+    "kind": "number",
+    "value": 8.5,
+    "value_ref": null,
+    "magnitude_ref": null,
+    "rounds_from": "ev.total",
+    "sign": "",
+    "unit": "%",
+    "name": "Total return",
+    "primer_ref": "[W4]",
+    "future_ec_id": null,
+    "source_line": "Lane Financial, early-2025 (primer §4 / Part VI)",
+    "confidence": "Confirmed",
+    "basis_note": "Lane Financial's baseline 2025 total-return projection: roughly half risk-free collateral, half insurance premium. The waterfall bar shows the rounded value; it rounds from the precise {ev.total} build-up.",
+    "replacement_status": "provisional",
+    "counts_in_banner": "yes",
+    "disposition": "backed-with-caveat",
+    "phase7_hold_reason": "superseded-total (D-04)",
+    "is_diagnostic": false
+  },
+
+  {
+    "claim_id": "ev.insurance_yield",
+    "kind": "number",
+    "value": 6.61,
+    "value_ref": null,
+    "magnitude_ref": null,
+    "rounds_from": null,
+    "sign": "+",
+    "unit": "%",
+    "name": "Weighted-average insurance yield",
+    "primer_ref": "[W4]",
+    "future_ec_id": "EC-047",
+    "source_line": "Lane Financial, early-2025 (primer §4 / Part VI)",
+    "confidence": "Confirmed",
+    "basis_note": "The precise weighted-average insurance yield (gross spread) in the early-2025 Lane build-up; the canonical source for the rounded +6.6 waterfall bar.",
+    "replacement_status": "final",
+    "counts_in_banner": "yes",
+    "disposition": "backed-with-caveat",
+    "visible_caveat": "single-outlet (Artemis relaying Lane)",
+    "is_diagnostic": false
+  },
+  {
+    "claim_id": "ev.el",
+    "kind": "number",
+    "value": 2.26,
+    "value_ref": null,
+    "magnitude_ref": null,
+    "rounds_from": null,
+    "sign": "-",
+    "unit": "%",
+    "name": "Weighted-average expected loss",
+    "primer_ref": "[W4]",
+    "future_ec_id": "EC-048",
+    "source_line": "Lane Financial, early-2025 (primer §4 / Part VI)",
+    "confidence": "Confirmed",
+    "basis_note": "The precise weighted-average expected loss in the early-2025 Lane build-up; the canonical source for the rounded −2.3 waterfall bar and the driver-table EL magnitude.",
+    "replacement_status": "final",
+    "counts_in_banner": "yes",
+    "disposition": "backed-with-caveat",
+    "visible_caveat": "single-outlet (Artemis relaying Lane)",
+    "is_diagnostic": false
+  },
+  {
+    "claim_id": "ev.underwriting_margin",
+    "kind": "number",
+    "value": 4.35,
+    "value_ref": null,
+    "magnitude_ref": null,
+    "rounds_from": null,
+    "sign": "+",
+    "unit": "%",
+    "name": "Underwriting margin",
+    "primer_ref": "[W4]",
+    "future_ec_id": "EC-047",
+    "source_line": "Lane Financial, early-2025 (primer §4 / Part VI)",
+    "confidence": "Confirmed",
+    "basis_note": "Spread minus expected loss, the genuine compensation for risk after expected losses. Composed from {ev.insurance_yield} minus {ev.el} in the locked basis note.",
+    "replacement_status": "final",
+    "counts_in_banner": "yes",
+    "disposition": "backed-with-caveat",
+    "visible_caveat": "single-outlet (Artemis relaying Lane)",
+    "is_diagnostic": false
+  },
+  {
+    "claim_id": "ev.total",
+    "kind": "number",
+    "value": 8.45,
+    "value_ref": null,
+    "magnitude_ref": null,
+    "rounds_from": null,
+    "sign": "",
+    "unit": "%",
+    "name": "Precise total return",
+    "primer_ref": "[W4]",
+    "future_ec_id": null,
+    "source_line": "Lane Financial, early-2025 (primer §4 / Part VI)",
+    "confidence": "Confirmed",
+    "basis_note": "The precise total of the early-2025 Lane build-up (underwriting margin plus collateral leg); the canonical source for the rounded ≈8.5 total bar and the endpoint the basis note resolves to.",
+    "replacement_status": "provisional",
+    "counts_in_banner": "yes",
+    "disposition": "backed-with-caveat",
+    "phase7_hold_reason": "superseded-total (D-04)",
+    "is_diagnostic": false
+  },
+
+  {
+    "claim_id": "wf.basis_note",
+    "kind": "basis_note",
+    "value": null,
+    "value_ref": null,
+    "magnitude_ref": null,
+    "rounds_from": null,
+    "sign": "",
+    "unit": "%",
+    "name": "Waterfall basis note",
+    "primer_ref": "[W4]",
+    "future_ec_id": "EC-047",
+    "source_line": "Lane Financial, early-2025 (primer §4 / Part VI)",
+    "confidence": "Confirmed",
+    "basis_note": "{ev.insurance_yield} insurance yield − {ev.el} EL = {ev.underwriting_margin} underwriting margin; + {wf.collateral_yield} collateral = ~{ev.total} total",
+    "replacement_status": "final",
+    "counts_in_banner": "yes",
+    "disposition": "backed-with-caveat",
+    "visible_caveat": "catalog-derived arithmetic + single-outlet (Artemis relaying Lane)",
+    "is_diagnostic": false
+  },
+
+  {
+    "claim_id": "dr.expected_loss",
+    "kind": "driver_row",
+    "value": null,
+    "value_ref": null,
+    "magnitude_ref": null,
+    "rounds_from": null,
+    "sign": "+",
+    "unit": "%",
+    "name": "Expected loss (EL)",
+    "direction": "raises",
+    "arrow": "↑",
+    "magnitude_note": "raises the spread roughly linearly (the fair-spread slope itself is primer-only, not separately sourced)",
+    "primer_ref": "[W1][P5]",
+    "future_ec_id": "EC-015",
+    "source_line": "Bodoff & Gan, Variance Journal; Mevorach 2018 (primer Part IV A1 / §6)",
+    "confidence": "Confirmed",
+    "basis_note": "The dominant spread driver: higher expected loss raises the spread, roughly linearly (with the intercept of the fair-spread model). The fair-spread slope itself is primer-only; the EL level (the canonical {ev.el} figure) is shown in the headline strip above.",
+    "replacement_status": "final",
+    "counts_in_banner": "yes",
+    "disposition": "backed-with-caveat",
+    "visible_caveat": "model/literature-dependent (hypothesis-grade)",
+    "is_diagnostic": false
+  },
+  {
+    "claim_id": "dr.peak_peril",
+    "kind": "driver_row",
+    "value": null,
+    "value_ref": null,
+    "magnitude_ref": null,
+    "rounds_from": null,
+    "sign": "+",
+    "unit": "",
+    "name": "Peak-peril exposure (US wind)",
+    "direction": "raises",
+    "arrow": "↑",
+    "magnitude_note": "wind loss-multiplier ~2.29 to 2.49 vs earthquake ~1.48 to 1.85 (primer-only, vintage figures, not current levels)",
+    "primer_ref": "[W1][P3]",
+    "future_ec_id": null,
+    "source_line": "Bodoff & Gan, Variance Journal; Swiss Re ILS Insights (primer Part IV A3 / §7)",
+    "confidence": "Tentative",
+    "confidence_note": "Direction confirmed; the peril-specific multipliers are primer-only vintage figures (old Bodoff-Gan), not current catalog-backed levels.",
+    "basis_note": "Concentrated peak risk, above all US hurricane / wind, raises required return two ways: a steeper expected-loss slope for wind and a flat peak-zone charge. The direction is solid; the peril-specific multipliers are primer-only vintage figures, not a current catalog-backed level.",
+    "replacement_status": "provisional",
+    "counts_in_banner": "yes",
+    "disposition": "not-finalizable",
+    "is_diagnostic": false
+  },
+  {
+    "claim_id": "dr.peak_zone_charge",
+    "kind": "driver_row",
+    "value": null,
+    "value_ref": null,
+    "magnitude_ref": null,
+    "rounds_from": null,
+    "sign": "+",
+    "unit": "%",
+    "name": "Peak-zone flat charge",
+    "direction": "raises",
+    "arrow": "↑",
+    "magnitude_note": "~+1.28 pp (rising to ~+2.31 pp in a hard market), independent of EL (primer-only, vintage figures, not current levels)",
+    "primer_ref": "[W1]",
+    "future_ec_id": null,
+    "source_line": "Bodoff & Gan, Variance Journal (primer Part IV A3 / §7b, §8)",
+    "confidence": "Tentative",
+    "confidence_note": "Direction confirmed; magnitude primer-only vintage (one pre-2009 sample), not a current catalog-backed level.",
+    "basis_note": "A flat extra charge for peak-zone perils, added independent of expected loss, because peak zones carry the largest accumulation of exposure. The magnitude rests on one pre-2009 sample (primer-only vintage, not a current catalog-backed level), so the direction is confirmed but the size is tentative.",
+    "replacement_status": "provisional",
+    "counts_in_banner": "yes",
+    "disposition": "not-finalizable",
+    "is_diagnostic": false
+  },
+  {
+    "claim_id": "dr.attachment_exhaustion",
+    "kind": "driver_row",
+    "value": null,
+    "value_ref": null,
+    "magnitude_ref": null,
+    "rounds_from": null,
+    "sign": "-",
+    "unit": "",
+    "name": "Attachment / exhaustion points",
+    "direction": "lowers",
+    "arrow": "↓",
+    "magnitude_note": "higher attachment → lower probability of loss, lower EL, lower spread (direction only)",
+    "primer_ref": "[P5][W3]",
+    "future_ec_id": null,
+    "source_line": "Mevorach 2018; Makariou et al. (primer Part IV A2)",
+    "confidence": "Tentative",
+    "confidence_note": "Direction only; no separate beyond-EL pricing premium is evidenced.",
+    "basis_note": "A higher attachment point means the sponsor retains more loss, lowering the probability of loss, expected loss, and spread. Whether attachment adds pricing information beyond EL alone is not separately evidenced.",
+    "replacement_status": "provisional",
+    "counts_in_banner": "yes",
+    "disposition": "not-finalizable",
+    "is_diagnostic": false
+  },
+  {
+    "claim_id": "dr.collateral_leg",
+    "kind": "driver_row",
+    "value": null,
+    "value_ref": null,
+    "magnitude_ref": null,
+    "rounds_from": null,
+    "sign": "+",
+    "unit": "",
+    "name": "Collateral (risk-free) leg",
+    "direction": "raises",
+    "arrow": "↑",
+    "magnitude_note": "higher short rates → higher headline yield; ~40%+ of total return (catalog-derived)",
+    "primer_ref": "[W4]",
+    "future_ec_id": null,
+    "source_line": "Lane Financial early-2025 build-up (EC-047; primer Part IV A4 / §4)",
+    "confidence": "Confirmed",
+    "basis_note": "Higher short rates raise the headline yield mechanically because the collateral is floating-rate. It is a return component, NOT a cross-sectional cheap-vs-rich factor, a relative-value model compares the insurance spread, not the total yield.",
+    "replacement_status": "provisional",
+    "counts_in_banner": "yes",
+    "disposition": "not-finalizable",
+    "is_diagnostic": false
+  },
+  {
+    "claim_id": "dr.trigger_basis_risk",
+    "kind": "driver_row",
+    "value": null,
+    "value_ref": null,
+    "magnitude_ref": null,
+    "rounds_from": null,
+    "sign": "",
+    "unit": "",
+    "name": "Trigger type & basis risk",
+    "direction": "mixed",
+    "arrow": "±",
+    "magnitude_note": "a category with offsetting effects, not a clean “parametric pays more” ladder",
+    "primer_ref": "[P1][W15]",
+    "future_ec_id": "EC-023",
+    "source_line": "NAIC ILS Primer; Corvid Partners field guide (primer Part IV A5)",
+    "confidence": "Contested",
+    "confidence_note": "Definitions confirmed; net spread effect contested (offsetting effects).",
+    "basis_note": "Basis risk is mainly the sponsor's mismatch problem; parametric / index triggers can reduce investor concerns (faster settlement, less trapping) even as they raise sponsor basis risk. Model trigger type as a category with offsetting effects, not a one-directional premium.",
+    "replacement_status": "final",
+    "counts_in_banner": "yes",
+    "disposition": "backed-with-caveat",
+    "visible_caveat": "single-outlet; net spread effect contested",
+    "is_diagnostic": false
+  },
+  {
+    "claim_id": "dr.reinsurance_cycle",
+    "kind": "driver_row",
+    "value": null,
+    "value_ref": null,
+    "magnitude_ref": null,
+    "rounds_from": null,
+    "sign": "",
+    "unit": "",
+    "name": "Reinsurance supply/demand cycle",
+    "direction": "swings",
+    "arrow": "±",
+    "magnitude_note": "the biggest swing in returns: new-issue spread 4.96% (2020) to 3.88% (2021) to 5.5% (2022), widening around the post-Ian repricing",
+    "primer_ref": "[P5][P6]",
+    "future_ec_id": null,
+    "source_line": "Artemis-compiled new-issue spread series, 2020 to 2022 (primer Part IV B2 / §8)",
+    "confidence": "Confirmed",
+    "basis_note": "After big loss years capital retreats and spreads spike (hard market); calm years draw capital back and soften them. The catalog-backed move is the new-issue spread series 4.96% to 3.88% to 5.5% (2020 to 2022); a larger quadrupling or like-for-like multiple is not catalog-supported. This is the largest time-variation in returns.",
+    "replacement_status": "provisional",
+    "counts_in_banner": "yes",
+    "disposition": "not-finalizable",
+    "is_diagnostic": false
+  },
+  {
+    "claim_id": "dr.modeling_vendor",
+    "kind": "driver_row",
+    "value": null,
+    "value_ref": null,
+    "magnitude_ref": null,
+    "rounds_from": null,
+    "sign": "",
+    "unit": "",
+    "name": "Modeling vendor / vintage",
+    "direction": "weak",
+    "arrow": "→",
+    "magnitude_note": "a weak predictor (primer-only); acts mainly through the modeled EL, not as a standalone vendor premium",
+    "primer_ref": "[W3]",
+    "future_ec_id": null,
+    "source_line": "Makariou et al., random-forest spread study (primer Part IV A6)",
+    "confidence": "Tentative",
+    "basis_note": "Which firm modeled the deal and how current the model is can matter, but mainly through the modeled risk numbers (EL, attachment probability). A standalone vendor premium ranks among the weakest predictors and is unproven.",
+    "replacement_status": "provisional",
+    "counts_in_banner": "yes",
+    "disposition": "not-finalizable",
+    "is_diagnostic": false
+  },
+
+  {
+    "claim_id": "dr.multiple_diagnostic",
+    "kind": "driver_row",
+    "value": null,
+    "value_ref": null,
+    "magnitude_ref": null,
+    "rounds_from": null,
+    "sign": "",
+    "unit": "×",
+    "name": "Multiple (spread ÷ EL)",
+    "direction": "diagnostic",
+    "arrow": "",
+    "magnitude_note": "~3.3× as of 9M25 (historically 2.5 to 7.0× over 1997 to 2017)",
+    "primer_ref": "[W1][P6]",
+    "future_ec_id": null,
+    "source_line": "Mevorach dataset 1997 to 2017; catalog-derived 9M25 level (primer §6 to §7)",
+    "confidence": "Confirmed",
+    "basis_note": "Diagnostic output, not a causal driver: because price is a fixed base plus a slope on EL, the multiple mechanically falls as EL rises. The ~3.3× is catalog-derived for 9M25 (a ~7.2% spread over a ~2.2% expected loss); higher 2023-vintage multiples did not re-confirm and are not carried. It is a ratio to watch, not a factor to model.",
+    "replacement_status": "provisional",
+    "counts_in_banner": "yes",
+    "disposition": "not-finalizable",
+    "is_diagnostic": true
+  },
+
+  {
+    "claim_id": "jg.attachment",
+    "kind": "jargon",
+    "value": null,
+    "value_ref": null,
+    "magnitude_ref": null,
+    "rounds_from": null,
+    "sign": "",
+    "unit": "",
+    "name": "Attachment point",
+    "definition": "How bad a disaster must be before the bond starts losing money; the sponsor absorbs losses below it.",
+    "primer_ref": "[P5]",
+    "future_ec_id": "EC-019",
+    "replacement_status": "final",
+    "counts_in_banner": "yes",
+    "disposition": "backed-clean",
+    "is_diagnostic": false
+  },
+  {
+    "claim_id": "jg.exhaustion",
+    "kind": "jargon",
+    "value": null,
+    "value_ref": null,
+    "magnitude_ref": null,
+    "rounds_from": null,
+    "sign": "",
+    "unit": "",
+    "name": "Exhaustion point",
+    "definition": "The loss level at which the bond is wiped out entirely; the band between attachment and exhaustion is the layer.",
+    "primer_ref": "[P5]",
+    "future_ec_id": "EC-020",
+    "replacement_status": "final",
+    "counts_in_banner": "yes",
+    "disposition": "backed-clean",
+    "is_diagnostic": false
+  },
+  {
+    "claim_id": "jg.expected_loss",
+    "kind": "jargon",
+    "value": null,
+    "value_ref": null,
+    "magnitude_ref": null,
+    "rounds_from": null,
+    "sign": "",
+    "unit": "",
+    "name": "Expected loss (EL)",
+    "definition": "The modeled probability-weighted average annual loss, as a percent of principal: what the model expects you to lose per year to disasters.",
+    "primer_ref": "[P5]",
+    "future_ec_id": null,
+    "replacement_status": "provisional",
+    "counts_in_banner": "yes",
+    "disposition": "not-finalizable",
+    "is_diagnostic": false
+  },
+  {
+    "claim_id": "jg.multiple",
+    "kind": "jargon",
+    "value": null,
+    "value_ref": null,
+    "magnitude_ref": null,
+    "rounds_from": null,
+    "sign": "",
+    "unit": "",
+    "name": "Multiple",
+    "definition": "Spread divided by expected loss: how many dollars of premium you earn per dollar of expected loss. A ratio to watch, not a pricing driver.",
+    "primer_ref": "[W1]",
+    "future_ec_id": "EC-017",
+    "replacement_status": "final",
+    "counts_in_banner": "yes",
+    "disposition": "backed-clean",
+    "is_diagnostic": false
+  },
+  {
+    "claim_id": "jg.basis_risk",
+    "kind": "jargon",
+    "value": null,
+    "value_ref": null,
+    "magnitude_ref": null,
+    "rounds_from": null,
+    "sign": "",
+    "unit": "",
+    "name": "Basis risk",
+    "definition": "The gap between what the trigger pays out and the sponsor's actual losses.",
+    "primer_ref": "[P1]",
+    "future_ec_id": "EC-023",
+    "replacement_status": "final",
+    "counts_in_banner": "yes",
+    "disposition": "backed-clean",
+    "is_diagnostic": false
+  },
+  {
+    "claim_id": "jg.collateral_leg",
+    "kind": "jargon",
+    "value": null,
+    "value_ref": null,
+    "magnitude_ref": null,
+    "rounds_from": null,
+    "sign": "",
+    "unit": "",
+    "name": "Collateral leg",
+    "definition": "The risk-free (SOFR / T-bill) yield earned on the cash held in trust as the bond's collateral.",
+    "primer_ref": "[P2]",
+    "future_ec_id": "EC-042",
+    "replacement_status": "final",
+    "counts_in_banner": "yes",
+    "disposition": "backed-clean",
+    "is_diagnostic": false
+  },
+  {
+    "claim_id": "jg.trigger",
+    "kind": "jargon",
+    "value": null,
+    "value_ref": null,
+    "magnitude_ref": null,
+    "rounds_from": null,
+    "sign": "",
+    "unit": "",
+    "name": "Trigger",
+    "definition": "The rule that decides whether the bond pays out: indemnity, parametric, industry-loss, or modelled-loss.",
+    "primer_ref": "[P1]",
+    "future_ec_id": "EC-009",
+    "replacement_status": "final",
+    "counts_in_banner": "yes",
+    "disposition": "backed-clean",
+    "is_diagnostic": false
+  },
+  {
+    "claim_id": "jg.loss_creep",
+    "kind": "jargon",
+    "value": null,
+    "value_ref": null,
+    "magnitude_ref": null,
+    "rounds_from": null,
+    "sign": "",
+    "unit": "",
+    "name": "Loss creep",
+    "definition": "The post-event upward revision of loss estimates over months or years after a disaster.",
+    "primer_ref": "[W14]",
+    "future_ec_id": "EC-041",
+    "replacement_status": "final",
+    "counts_in_banner": "yes",
+    "disposition": "backed-clean",
+    "is_diagnostic": false
+  },
+  {
+    "claim_id": "jg.collateral_trapping",
+    "kind": "jargon",
+    "value": null,
+    "value_ref": null,
+    "magnitude_ref": null,
+    "rounds_from": null,
+    "sign": "",
+    "unit": "",
+    "name": "Collateral trapping",
+    "definition": "A sponsor's right to hold investors' collateral after an event while losses are still developing, during which investors typically earn only a reduced, collateral-level return.",
+    "primer_ref": "[W14]",
+    "future_ec_id": "EC-040",
+    "replacement_status": "final",
+    "counts_in_banner": "yes",
+    "disposition": "backed-clean",
+    "is_diagnostic": false
+  },
+  {
+    "claim_id": "jg.mark_to_market",
+    "kind": "jargon",
+    "value": null,
+    "value_ref": null,
+    "magnitude_ref": null,
+    "rounds_from": null,
+    "sign": "",
+    "unit": "",
+    "name": "Mark-to-market",
+    "definition": "Valuing the bond at its tradeable secondary-market price rather than its face value.",
+    "primer_ref": "[P6]",
+    "future_ec_id": "EC-039",
+    "replacement_status": "final",
+    "counts_in_banner": "yes",
+    "disposition": "backed-clean",
+    "is_diagnostic": false
+  },
+
+  {
+    "claim_id": "st.provisional_banner",
+    "kind": "status",
+    "value": null,
+    "value_ref": null,
+    "magnitude_ref": null,
+    "rounds_from": null,
+    "sign": "",
+    "unit": "",
+    "name": "PARTIALLY FINALIZED",
+    "banner": "19 of 29 claims are evidence-catalog finalized; the rest remain provisional because their displayed value, definition, or source status is not yet final.",
+    "primer_ref": null,
+    "future_ec_id": null,
+    "replacement_status": "provisional",
+    "counts_in_banner": "no",
+    "disposition": "not-finalizable",
+    "is_diagnostic": false
+  },
+  {
+    "claim_id": "st.guardrail",
+    "kind": "basis_note",
+    "value": null,
+    "value_ref": null,
+    "magnitude_ref": null,
+    "rounds_from": null,
+    "sign": "",
+    "unit": "",
+    "name": "Guardrail",
+    "basis_note": "Model the insurance spread, not the headline yield: the collateral leg is a separate return engine, not a cross-sectional cheap-vs-rich factor. The figures here rest on a single early-2025 basis.",
+    "primer_ref": "[W4][W10]",
+    "future_ec_id": "EC-042",
+    "source_line": "Lane Financial; Plenum / Artemis yield tracker (primer Part IV A4 / §4)",
+    "confidence": "Confirmed",
+    "replacement_status": "final",
+    "counts_in_banner": "yes",
+    "disposition": "backed-clean",
+    "is_diagnostic": false
+  },
+  {
+    "claim_id": "st.vocab_confirmed",
+    "kind": "status",
+    "value": null,
+    "value_ref": null,
+    "magnitude_ref": null,
+    "rounds_from": null,
+    "sign": "",
+    "unit": "",
+    "name": "Confirmed",
+    "definition": "Multiple or strong sources agree.",
+    "primer_ref": null,
+    "future_ec_id": null,
+    "replacement_status": "provisional",
+    "counts_in_banner": "no",
+    "disposition": "not-finalizable",
+    "is_diagnostic": false
+  },
+  {
+    "claim_id": "st.vocab_tentative",
+    "kind": "status",
+    "value": null,
+    "value_ref": null,
+    "magnitude_ref": null,
+    "rounds_from": null,
+    "sign": "",
+    "unit": "",
+    "name": "Tentative",
+    "definition": "One source or weak support.",
+    "primer_ref": null,
+    "future_ec_id": null,
+    "replacement_status": "provisional",
+    "counts_in_banner": "no",
+    "disposition": "not-finalizable",
+    "is_diagnostic": false
+  },
+  {
+    "claim_id": "st.vocab_contested",
+    "kind": "status",
+    "value": null,
+    "value_ref": null,
+    "magnitude_ref": null,
+    "rounds_from": null,
+    "sign": "",
+    "unit": "",
+    "name": "Contested",
+    "definition": "Sources disagree or a reviewer flagged it.",
+    "primer_ref": null,
+    "future_ec_id": null,
+    "replacement_status": "provisional",
+    "counts_in_banner": "no",
+    "disposition": "not-finalizable",
+    "is_diagnostic": false
+  }
+]
+  </script>
+
+  <!--
+    LENS-B EVIDENCE ISLAND (#lensb) — a SOURCE-CHECKED COPY of
+    .planning/spikes/004-worldbank-real-data-sanity/result.json `bonds[]`.
+    Holds EXACTLY the 11 World Bank bond records and NOTHING ELSE (no Chile
+    worked-example record, no `issue_price` field — the Chile worked-example
+    figures live in the separate #chile island immediately below, B1-FINAL).
+    check-evidence.js (checkLensBIsland) reads result.json directly and diffs
+    all 11 records field-for-field over the full key set, asserts the label set
+    is exactly the 11 source labels (no missing/extra/duplicate), and asserts
+    the identity risk_margin_bp − model_spread_bp === ols_residual_bp (C1/C2).
+    The keying field is `label` (Plan 02 indexBy(records,'label')); these are
+    NOT routed through Lens-A's checkIsland() and carry no claim_id (C5).
+  -->
+  <script type="application/json" id="lensb">
+[
+  {
+    "label": "Chile 2023 EQ",
+    "country": "Chile",
+    "issue_year": 2023,
+    "peril": "quake",
+    "expected_loss_pct": 1.0,
+    "risk_margin_bp": 475.0,
+    "model_spread_bp": 453,
+    "ols_residual_bp": 22,
+    "gross_multiple": 4.75,
+    "load_multiple": 3.75,
+    "source": "https://thedocs.worldbank.org/en/doc/bbe8fec1c061681e55f765239ae1c979-0340012023/original/Case-Study-Chile-2023-CatBond.pdf"
+  },
+  {
+    "label": "Jamaica 2021 cyclone",
+    "country": "Jamaica",
+    "issue_year": 2021,
+    "peril": "wind",
+    "expected_loss_pct": 1.52,
+    "risk_margin_bp": 440.0,
+    "model_spread_bp": 524,
+    "ols_residual_bp": -84,
+    "gross_multiple": 2.89,
+    "load_multiple": 1.89,
+    "source": "https://thedocs.worldbank.org/en/doc/43a111757d3b1ff1cabde80ee7eb0535-0340012021/original/Case-Study-Jamaica-Cat-Bond.pdf"
+  },
+  {
+    "label": "Jamaica 2024 storm",
+    "country": "Jamaica",
+    "issue_year": 2024,
+    "peril": "wind",
+    "expected_loss_pct": 1.61,
+    "risk_margin_bp": 700.0,
+    "model_spread_bp": 536,
+    "ols_residual_bp": 164,
+    "gross_multiple": 4.35,
+    "load_multiple": 3.35,
+    "source": "https://thedocs.worldbank.org/en/doc/401877c87631461af8ad227793affc5f-0340012025/original/Case-Study-Jamaica-2024-Cat-Bond.pdf"
+  },
+  {
+    "label": "Mexico 2020 EQ low-freq",
+    "country": "Mexico",
+    "issue_year": 2020,
+    "peril": "quake",
+    "expected_loss_pct": 0.9,
+    "risk_margin_bp": 350.0,
+    "model_spread_bp": 439,
+    "ols_residual_bp": -89,
+    "gross_multiple": 3.89,
+    "load_multiple": 2.89,
+    "source": "https://thedocs.worldbank.org/en/doc/737151585254940284-0340022020/original/FONDENMexicoCatBondCaseStudy3-4-2020final.pdf"
+  },
+  {
+    "label": "Mexico 2020 EQ high-freq",
+    "country": "Mexico",
+    "issue_year": 2020,
+    "peril": "quake",
+    "expected_loss_pct": 5.78,
+    "risk_margin_bp": 900.0,
+    "model_spread_bp": 1107,
+    "ols_residual_bp": -207,
+    "gross_multiple": 1.56,
+    "load_multiple": 0.56,
+    "source": "https://thedocs.worldbank.org/en/doc/737151585254940284-0340022020/original/FONDENMexicoCatBondCaseStudy3-4-2020final.pdf"
+  },
+  {
+    "label": "Mexico 2020 Atlantic hurr",
+    "country": "Mexico",
+    "issue_year": 2020,
+    "peril": "wind",
+    "expected_loss_pct": 5.79,
+    "risk_margin_bp": 1000.0,
+    "model_spread_bp": 1109,
+    "ols_residual_bp": -109,
+    "gross_multiple": 1.73,
+    "load_multiple": 0.73,
+    "source": "https://thedocs.worldbank.org/en/doc/737151585254940284-0340022020/original/FONDENMexicoCatBondCaseStudy3-4-2020final.pdf"
+  },
+  {
+    "label": "Mexico 2020 Pacific hurr",
+    "country": "Mexico",
+    "issue_year": 2020,
+    "peril": "wind",
+    "expected_loss_pct": 4.06,
+    "risk_margin_bp": 650.0,
+    "model_spread_bp": 872,
+    "ols_residual_bp": -222,
+    "gross_multiple": 1.6,
+    "load_multiple": 0.6,
+    "source": "https://thedocs.worldbank.org/en/doc/737151585254940284-0340022020/original/FONDENMexicoCatBondCaseStudy3-4-2020final.pdf"
+  },
+  {
+    "label": "Mexico 2024 EQ low-risk",
+    "country": "Mexico",
+    "issue_year": 2024,
+    "peril": "quake",
+    "expected_loss_pct": 0.9,
+    "risk_margin_bp": 400.0,
+    "model_spread_bp": 439,
+    "ols_residual_bp": -39,
+    "gross_multiple": 4.44,
+    "load_multiple": 3.44,
+    "source": "https://thedocs.worldbank.org/en/doc/8f7222d60ec54d0b6571131b754319c1-0340012025/original/Case-Study-Mexico-2024-Cat-Bond.pdf"
+  },
+  {
+    "label": "Mexico 2024 EQ high-risk",
+    "country": "Mexico",
+    "issue_year": 2024,
+    "peril": "quake",
+    "expected_loss_pct": 5.84,
+    "risk_margin_bp": 1100.0,
+    "model_spread_bp": 1116,
+    "ols_residual_bp": -16,
+    "gross_multiple": 1.88,
+    "load_multiple": 0.88,
+    "source": "https://thedocs.worldbank.org/en/doc/8f7222d60ec54d0b6571131b754319c1-0340012025/original/Case-Study-Mexico-2024-Cat-Bond.pdf"
+  },
+  {
+    "label": "Mexico 2024 Atlantic hurr",
+    "country": "Mexico",
+    "issue_year": 2024,
+    "peril": "wind",
+    "expected_loss_pct": 5.69,
+    "risk_margin_bp": 1350.0,
+    "model_spread_bp": 1095,
+    "ols_residual_bp": 255,
+    "gross_multiple": 2.37,
+    "load_multiple": 1.37,
+    "source": "https://thedocs.worldbank.org/en/doc/8f7222d60ec54d0b6571131b754319c1-0340012025/original/Case-Study-Mexico-2024-Cat-Bond.pdf"
+  },
+  {
+    "label": "Mexico 2024 Pacific hurr",
+    "country": "Mexico",
+    "issue_year": 2024,
+    "peril": "wind",
+    "expected_loss_pct": 4.09,
+    "risk_margin_bp": 1200.0,
+    "model_spread_bp": 876,
+    "ols_residual_bp": 324,
+    "gross_multiple": 2.93,
+    "load_multiple": 1.93,
+    "source": "https://thedocs.worldbank.org/en/doc/8f7222d60ec54d0b6571131b754319c1-0340012025/original/Case-Study-Mexico-2024-Cat-Bond.pdf"
+  }
+]
+  </script>
+
+  <!--
+    CHILE WORKED-EXAMPLE ISLAND (#chile) — the 3 Chile 2023 worked-example
+    figures (EL 1.00%, gross Risk Margin 4.75%, Issue Price 100% par), each a
+    plain magnitude (sign:"" — no minus), cited to 08-SELECTION-BRIEF.md §1 +
+    the World Bank case study / press release. check-evidence.js
+    (checkChileIsland) pins each value to its expected constant and requires a
+    non-empty source_line + basis_note. These are NOT Lens-A #claims records and
+    NOT #lensb records (B1-FINAL): they are NOT counted in finalize-invariant
+    and NOT routed through checkIsland (no claim_id routing, no primer_ref, no
+    EC-ID fields). Plan 02 renders the Chile FIGURE from this island (it does
+    not author the island). The Chile 2023 EQ bond in #lensb above is the SAME
+    underlying bond (risk_margin_bp 475 ↔ 4.75%, expected_loss_pct 1.0 ↔ 1.00%).
+  -->
+  <script type="application/json" id="chile">
+[
+  {
+    "claim_id": "chile.el",
+    "kind": "number",
+    "value": 1.0,
+    "unit": "%",
+    "sign": "",
+    "source_line": "08-SELECTION-BRIEF.md §1 field-mapping table, World Bank Chile 2023 case study, \"Risk Statistics (Annual)\" box: \"Expected Loss: 1.00%\".",
+    "basis_note": "Source-stated ANNUAL expected loss (the box is labeled \"Risk Statistics (Annual)\"); the expected-loss subtraction leg of the locked three-leg return identity."
+  },
+  {
+    "claim_id": "chile.risk_margin",
+    "kind": "number",
+    "value": 4.75,
+    "unit": "%",
+    "sign": "",
+    "source_line": "08-SELECTION-BRIEF.md §1 field-mapping table, World Bank Chile 2023 case study (\"Risk Margin … 4.75%\") and press-release coupon formula (\"… + Risk Margin (+4.75%)\").",
+    "basis_note": "Gross / EL-inclusive risk spread (the adopted A3 reading, expected loss still inside it); the insurance-risk-spread leg of the identity."
+  },
+  {
+    "claim_id": "chile.issue_price",
+    "kind": "number",
+    "value": 100,
+    "unit": "%",
+    "sign": "",
+    "source_line": "08-SELECTION-BRIEF.md §1 field-mapping table, World Bank Chile 2023 press release: \"Issue Price 100%\".",
+    "basis_note": "Issue price at par (100%); confirms the par branch of the return form (no price denominator needed, D-13)."
+  }
+]
+  </script>
+</head>
+<body>
+  <div class="shell">
+    <!-- Editorial framing copy (the page's own voice — carries NO sourced
+         number or cite token; the evidence raw-source scan stays clean). All
+         sourced claims, numbers, cites, source lines, basis notes, jargon
+         definitions, and confidence tags are COMPOSED by render.js from the
+         #claims island and written into the slots below by claim_id. -->
+    <header class="section">
+      <p class="eyebrow">Catastrophe bonds · return decomposition</p>
+      <h1 class="headline">Catastrophe Bond Return Drivers</h1>
+      <p class="lede">A cat bond pays two ways: risk-free yield on the cash held as collateral, plus an insurance premium for taking on disaster risk, less the losses the model expects. Below is the build-up and what moves each piece, with every figure traceable to its source.</p>
+    </header>
+
+  </div><!-- /.shell — the intro/lede reading band (68ch) ends here -->
+
+  <!--
+    STRUCTURAL SCAFFOLD ONLY. render.js (classic defer below) composes every
+    sourced value/cite/source-line/basis-note/jargon-def/confidence-tag from
+    the #claims island and writes them into the [data-claim]/[data-jargon]/
+    [data-slot] slots here by claim_id (Codex HIGH-9: no evidence text is
+    hand-typed in this markup). It exposes the idempotent
+    window.renderExplainer() the EC-ID acceptance test + Gate-1 also call.
+    A visible .parse-error fallback replaces this host if JSON.parse throws.
+
+    F2 (Codex MED + MEASURED): #explainer is a SIBLING of .shell, NOT a child, so
+    the dashboard band is no longer trapped inside .shell's 68ch (--measure) cap.
+    It is its OWN centered ≤80rem band with its own padding-inline (mirroring
+    .shell's) so each column gets its full ~580-620px at 1280 and the band never
+    touches the screen edge. NO 100vw/negative-margin breakout (§1d). render.js
+    targets #explainer / [data-slot] by id, not by .shell ancestry, so moving it
+    out of .shell does not break composition.
+  -->
+  <main id="explainer" class="explainer-band" aria-busy="true">
+      <noscript>This explainer renders from an inline evidence layer; enable JavaScript to read the composed figures. The underlying claims and sources are in the page source.</noscript>
+
+      <!-- S6 · provisional banner (page-level evidence status) — stays full-width
+           ABOVE the two-column band (page-level status, not a per-lens figure). -->
+      <div class="provisional-banner" role="note" data-claim="st.provisional_banner" data-slot="provisional-banner" hidden>
+        <span class="provisional-banner__mark" data-slot="banner-mark"></span>
+        <p class="provisional-banner__text" data-slot="banner-text"></p>
+      </div>
+
+      <!--
+        COCKPIT KPI STRIP — the four scannable headline figures. render.js
+        (buildKpis) composes each tile's VALUE from an EXISTING #claims record
+        (wf.total / ev.insurance_yield / ev.el / ev.underwriting_margin) + a
+        per-tile ⓘ cite; NO numeric literal is typed here. Neutral emphasis
+        only (no gain/loss color — a KPI must not imply good/bad). Tiles collapse
+        4→2→1 col as the strip narrows (explainer.css), never h-scroll.
+      -->
+      <section class="kpi-strip" data-slot="kpi-strip" aria-label="Headline figures: what you earn, and why"></section>
+
+      <!--
+        HERO RETURN-WATERFALL (cockpit). Pulled OUT of the Lens-A column into a
+        full-width hero band so the page's main figure dominates the entrance
+        (it was previously trapped in a half-width column and rendered tiny).
+        render.js targets #waterfall / [data-slot] by id, not ancestry, so the
+        move does not change composition. -->
+      <section class="section hero-waterfall" data-slot="waterfall-section" hidden>
+        <figure class="figure" id="waterfall">
+          <h3 class="figure__title">The two-engine return, built up</h3>
+          <p class="figure__sub">Insurance premium plus risk-free collateral, net of expected loss: the build-up behind the headline figures above.</p>
+          <!-- Bar GEOMETRY (precise) is drawn by render.js into this role="img"
+               svg; interactive cite + labels live OUTSIDE it (Codex MED-7). -->
+          <svg class="waterfall" role="img" data-slot="waterfall-svg"
+               viewBox="0 0 400 240" preserveAspectRatio="xMidYMid meet"
+               aria-labelledby="wf-title wf-desc">
+            <title id="wf-title" data-slot="wf-title"></title>
+            <desc id="wf-desc" data-slot="wf-desc"></desc>
+          </svg>
+          <!-- Bar LABELS (rounded display set) — composed outside the svg. -->
+          <ul class="waterfall__legend" data-slot="waterfall-legend"></ul>
+          <!-- Precise canonical arithmetic, composed from ev.* records. -->
+          <!-- div, not p: render.js appends a <details> cite here; <details> is not valid inside <p> (Codex). -->
+          <div class="basis-note" data-claim="wf.basis_note" data-slot="basis-note"></div>
+          <figcaption data-slot="waterfall-figcaption"></figcaption>
+        </figure>
+      </section>
+
+      <!--
+        TWO-LENS DASHBOARD BAND (Plan 02 / UI-SPEC §1). Its OWN wider band, NOT
+        inside the 68ch .shell reading column (C8/M5). The .dashboard wrapper is
+        sized by explainer.css to a CAPPED, CENTERED measure
+        (width: min(calc(100% - var(--space-7) - var(--space-7)), 80rem);
+        margin-inline:auto) — NOT a 100vw/negative-margin breakout (§1d). The
+        grid is two equal columns ≥72rem, stacked A-then-B below 72rem.
+        LEFT = Lens A (the sourced decomposition). RIGHT = Lens B (the
+        fitted-vs-actual sanity check). Both are grid children with min-width:0.
+      -->
+      <div class="dashboard">
+        <div class="dashboard-grid">
+
+        <!-- ============================ LENS A (LEFT) ======================= -->
+        <!-- container-type:inline-size lives on this column (Task 3) so the
+             driver-table card collapse keys to the COLUMN width, not the
+             viewport (UI-SPEC §1c-table / C11). -->
+        <section class="lens lens-a" aria-label="The return, decomposed">
+          <p class="eyebrow">What you earn, and why</p>
+          <h2 class="h2">The return, decomposed</h2>
+
+    <!--
+      INLINE JARGON (S4) — first-use terms use <dfn> + an adjacent
+      <button popovertarget> opening a [popover] holding a [data-jargon] slot
+      that render.js fills from the matching island record (Codex HIGH-5: the
+      dfn+button+popover pattern, NEVER an inline <details> mid-paragraph; HIGH-9:
+      the definition TEXT is composed by render.js, only the slot is authored here).
+      An always-visible block fallback covers browsers without the popover API.
+    -->
+    <section class="section">
+      <p class="prose">
+        Two terms recur throughout. The first is
+        <span class="jargon">
+          <dfn id="dfn-jg.expected_loss">expected loss</dfn><button class="jargon-trigger" type="button" popovertarget="pop-jg-expected_loss" aria-label="Define expected loss"><svg class="jargon-trigger__glyph" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5"></circle><circle cx="8" cy="4.5" r="1" fill="currentColor"></circle><rect x="7.25" y="6.75" width="1.5" height="5" rx="0.5" fill="currentColor"></rect></svg></button><span class="jargon-fallback" data-jargon-fallback="jg.expected_loss"></span></span>,
+        the modeled average annual loss the bond is priced against; and the second is the
+        <span class="jargon">
+          <dfn id="dfn-jg.attachment">attachment point</dfn><button class="jargon-trigger" type="button" popovertarget="pop-jg-attachment" aria-label="Define attachment point"><svg class="jargon-trigger__glyph" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5"></circle><circle cx="8" cy="4.5" r="1" fill="currentColor"></circle><rect x="7.25" y="6.75" width="1.5" height="5" rx="0.5" fill="currentColor"></rect></svg></button><span class="jargon-fallback" data-jargon-fallback="jg.attachment"></span></span>,
+        how bad a disaster must get before investors lose anything. A third,
+        <span class="jargon">
+          <dfn id="dfn-jg.basis_risk">basis risk</dfn><button class="jargon-trigger" type="button" popovertarget="pop-jg-basis_risk" aria-label="Define basis risk"><svg class="jargon-trigger__glyph" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5"></circle><circle cx="8" cy="4.5" r="1" fill="currentColor"></circle><rect x="7.25" y="6.75" width="1.5" height="5" rx="0.5" fill="currentColor"></rect></svg></button><span class="jargon-fallback" data-jargon-fallback="jg.basis_risk"></span></span>,
+        appears in the driver table below. Every other term is defined in the glossary.
+      </p>
+      <!-- Inline popover definition slots (filled by render.js; block context,
+           not nested in the <p>, so no reading-flow corruption — Codex HIGH-5). -->
+      <div id="pop-jg-expected_loss" popover="auto" class="jargon-popover" data-jargon="jg.expected_loss"></div>
+      <div id="pop-jg-attachment" popover="auto" class="jargon-popover" data-jargon="jg.attachment"></div>
+      <div id="pop-jg-basis_risk" popover="auto" class="jargon-popover" data-jargon="jg.basis_risk"></div>
+    </section>
+
+          <!--
+            CHILE WORKED-EXAMPLE FIGURE (B1-FINAL / SC2). The three numbers
+            (EL / Risk Margin / Issue Price) are NOT typed here — they are
+            data-slot hooks that render.js fills from the cited #chile island
+            (chile.el / chile.risk_margin / chile.issue_price) via fmtNumber's
+            % path (1.00% / 4.75% / 100%), each with its own ⓘ cite mount to
+            08-SELECTION-BRIEF. No bare literal in this markup.
+          -->
+          <figure class="figure chile-figure" data-slot="chile-figure">
+            <h3 class="figure__title">Worked example: Chile 2023 earthquake bond</h3>
+            <p class="figure__sub">The three source-stated figures the return identity is built from. Every number traces to its source.</p>
+            <dl class="chile-figure__grid">
+              <div class="chile-figure__row">
+                <dt class="chile-figure__term">Expected loss<span class="chile-figure__hint">the modeled average annual loss</span></dt>
+                <dd class="chile-figure__val"><span class="num" data-slot="chile-el"></span><span class="chile-figure__cite" data-slot="chile-el-cite"></span></dd>
+              </div>
+              <div class="chile-figure__row">
+                <dt class="chile-figure__term">Risk margin<span class="chile-figure__hint">the gross insurance spread<span class="chile-figure__hint-sub">(expected loss still inside it)</span></span></dt>
+                <dd class="chile-figure__val"><span class="num" data-slot="chile-risk-margin"></span><span class="chile-figure__cite" data-slot="chile-risk-margin-cite"></span></dd>
+              </div>
+              <div class="chile-figure__row">
+                <dt class="chile-figure__term">Issue price<span class="chile-figure__hint">issued at par</span></dt>
+                <dd class="chile-figure__val"><span class="num" data-slot="chile-issue-price"></span><span class="chile-figure__cite" data-slot="chile-issue-price-cite"></span></dd>
+              </div>
+            </dl>
+          </figure>
+
+        </section><!-- /lens-a -->
+
+        <!-- ============================ LENS B (RIGHT) ===================== -->
+        <!--
+          Fitted-vs-actual sanity check. The honesty contract (§1b-honesty / C3 /
+          C12) is load-bearing: heading + eyebrow are LOCKED verbatim; the bars
+          render neutral/caution only (never gain-green/loss-red); the word "fair"
+          is banned from all copy here; the readout is a plain descriptive bp gap
+          (Math.abs + above/below) with an always-visible negating sentence and a
+          persistent, data-independent caveat. Every Lens-B figure number is
+          composed by render.js from the #lensb island — NO numeric literal is
+          typed in this scaffold (the narrowed Lens-B numeral lint scopes here).
+          The [data-lens="b"] root + #lensb-figure mark the Lens-B subtree for the
+          Plan-01 a11y gate; the close marker below scopes the numeral lint.
+        -->
+        <section class="lens lens-b" data-lens="b" aria-label="Fitted vs actual spread: a sanity check">
+          <p class="eyebrow eyebrow--caution">ILLUSTRATIVE · NOT PRICING</p>
+          <h2 class="h2">Fitted vs actual spread: a sanity check</h2>
+
+          <!-- PERSISTENT CAVEAT (data-independent, always rendered, at --text-body
+               per C9). Moved to the TOP of the section (operator Gate-4) so the
+               "what this is / is not" frame reads before the chart; trimmed copy.
+               Outside the #lensb-figure region and the <select> (the two regions
+               the numeral lint scans), so "11 World Bank bonds" stays unscanned.
+               INSIDE [data-lens="b"] so the a11y caveat-persistence + banned-word-
+               exclusion gates find it; [data-lens-b-caveat] excludes exactly this
+               node from the banned-word scan ("mispriced/cheap/rich/+EV" by design). -->
+          <aside class="callout lensb-caveat" data-lens-b-caveat role="note">
+            <p class="lensb-caveat__text">Illustrative sanity check, not a validated pricing model. Built on 11 World Bank bonds, sign only: it confirms that higher expected loss goes with higher spread, but does NOT find mispriced, cheap, rich, or +EV bonds.</p>
+          </aside>
+
+          <div class="bond-picker">
+            <label class="bond-picker__label" for="bond-picker">Pick a World Bank bond</label>
+            <!-- Options are populated by render.js from the parsed #lensb island
+                 labels (single source of truth, M3); default selected = Chile
+                 2023 EQ. No numeric literal is typed here. -->
+            <select id="bond-picker" class="bond-picker__select"></select>
+          </div>
+
+          <!-- The Lens-B figure subtree. render.js composes the SVG bars, the
+               aria-live readout, the multiple, and the two-layer cite into the
+               data-slot hooks below. The persistent caveat + negating sentence
+               carry their stable selectors (M4) so the gates can scope to them. -->
+          <figure class="figure lensb-figure" id="lensb-figure">
+            <!-- Deterministic state mount (disabled/loading/error) — render.js
+                 fills this for the ?state= screenshots; empty in the default
+                 happy path. -->
+            <div class="lensb-figure__state" data-slot="lensb-state"></div>
+
+            <!-- Visible chart heading (operator Gate-4: a heading above the chart
+                 so it reads on its own). No numerals (numeral-lint region) and no
+                 banned valuation words (a11y banned-word scan). -->
+            <h3 class="figure__title lensb-figure__title">Fitted spread vs actual spread</h3>
+
+            <svg class="lensb-bars" role="img" data-slot="lensb-svg"
+                 viewBox="0 0 400 160" preserveAspectRatio="xMidYMid meet"
+                 aria-labelledby="lensb-title lensb-desc">
+              <title id="lensb-title" data-slot="lensb-title"></title>
+              <desc id="lensb-desc" data-slot="lensb-desc"></desc>
+            </svg>
+            <ul class="lensb-legend" data-slot="lensb-legend"></ul>
+
+            <!-- The descriptive bp-gap readout (aria-live so a screen reader
+                 hears the new gap on each selection). render.js writes the
+                 "{N} bp above/below the model's fitted line." sentence here. -->
+            <p class="lensb-readout" data-slot="lensb-readout" aria-live="polite"></p>
+            <!-- The always-visible negating sentence (stable selector M4). -->
+            <p class="lensb-negation" data-lens-b-negation data-slot="lensb-negation"></p>
+
+            <!-- The multiple (e.g. "4.75×") + its ⓘ on ONE line (operator Gate-4:
+                 the cite was orphaned at the section bottom). render.js fills both
+                 data-slots; the cite is the two-layer provenance (C3): WB case-study
+                 PDF link for actual spread/EL, model/spike line for fitted/residual. -->
+            <div class="lensb-multiple-row">
+              <p class="lensb-multiple" data-slot="lensb-multiple"></p>
+              <div class="lensb-cite-mount" data-slot="lensb-cite"></div>
+            </div>
+          </figure>
+          <!-- /lensb-figure -->
+        </section><!-- /lens-b -->
+
+        </div><!-- /dashboard-grid -->
+
+        <!-- ===================== FULL-WIDTH DETAIL BAND =====================
+          Operator Gate-4: the driver table reads cramped at half-width, so the
+          driver detail + guardrail + glossary move out of the Lens-A column into
+          a full-width band BELOW the two-lens cockpit. container-type lives here
+          now (moved off .lens-a) so the driver-table still card-collapses on
+          narrow viewports, keyed to THIS band's width. -->
+        <section class="full-detail">
+
+          <!-- S3 · driver table (+ deterministic states) -->
+          <section class="section" data-slot="table-section">
+            <h2 class="h2">What moves the return</h2>
+            <div class="table-wrap" data-slot="table-wrap">
+              <table class="driver-table">
+                <caption>Return drivers: direction, rough magnitude, confidence, and source. A curated set of the most material drivers.</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Driver</th>
+                    <th scope="col">Direction</th>
+                    <th class="num" scope="col">Rough magnitude</th>
+                    <th scope="col">Confidence</th>
+                    <th scope="col">Cite</th>
+                  </tr>
+                </thead>
+                <tbody data-slot="driver-rows"></tbody>
+              </table>
+            </div>
+            <!-- empty/loading/error states render here via ?state= (Codex MED-16) -->
+            <div data-slot="table-state"></div>
+            <ul class="vocab-legend" aria-label="Confidence vocabulary" data-slot="vocab-legend"></ul>
+          </section>
+
+          <!-- S7 · guardrail callout — label + body + cite COMPOSED by render.js
+               from the st.guardrail island record (Codex HIGH-1: no hand-typed
+               evidence text; the body carries a sourced claim). -->
+          <aside class="callout" role="note" data-claim="st.guardrail" data-slot="guardrail">
+            <p class="callout__label" data-slot="guardrail-label"></p>
+            <p class="callout__body" data-slot="guardrail-body"></p>
+          </aside>
+
+          <!-- S4 · jargon glossary (popover defs composed by render.js) -->
+          <section class="section" aria-label="Glossary">
+            <h2 class="h2">Terms, defined</h2>
+            <div class="jargon-list" id="jargon-host" data-slot="jargon-host"></div>
+          </section>
+
+        </section><!-- /full-detail -->
+      </div><!-- /dashboard -->
+    </main><!-- /#explainer dashboard band (sibling of .shell) -->
+
+  <!-- Classic defer script (NOT an ES module — modules fail over file://). -->
+  <script defer src="render.js"></script>
+</body>
+</html>

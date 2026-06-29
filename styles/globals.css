@@ -1,0 +1,192 @@
+/* ============================================================================
+   cole — Design Token Baseline (Tier 1, Minimal)
+   The single committed source of truth the UI gates grade against.
+   Direction: LIGHT, editorial, reading-first financial explainer for a
+   non-technical operator. (See DESIGN.md for the full contract.)
+
+   Rules this file enforces by being the only place values live:
+   - Components reference SEMANTIC tokens (--color-text, --space-5), never raw
+     hex/px in the color/spacing domain. A hardcoded #1c1b19 in markup = defect.
+   - Color = MEANING only (gain vs loss, confidence, interactive). Not decoration.
+   - Numbers: Geist Mono + tabular-nums, right-aligned in tables (see §data).
+   - 8pt spacing grid (4px sub-grid). Off-grid padding/gap/margin = defect.
+   Contrast notes are AA targets on the paired surface (body 4.5:1, UI/large 3:1).
+   ========================================================================== */
+
+/* --- Font bindings -------------------------------------------------------- */
+/* Self-hosted Geist woff2 (Gate-1 determinism + offline file:// double-click).
+   Source: @fontsource/geist-sans@5.2.5 + @fontsource/geist-mono@5.2.8 (latin,
+   normal). License: SIL Open Font License 1.1 (© 2023 Vercel / basement.studio).
+   Two weights only — 400 + 600 per family (UI-SPEC Typography; 500 reserved/unused).
+   Relative src so file:// open works with no server/build. */
+@font-face {
+  font-family: 'Geist Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('fonts/geist-sans-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Geist Sans';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('fonts/geist-sans-600.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Geist Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('fonts/geist-mono-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Geist Mono';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('fonts/geist-mono-600.woff2') format('woff2');
+}
+
+:root {
+  --font-sans: 'Geist Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, monospace;
+
+  /* --- Color · primitives (raw ramp — components must NOT consume these) --- */
+  --paper-50:  #FBFAF8;  /* warm near-white page */
+  --paper-100: #F4F2EE;  /* sunken / inset */
+  --paper-0:   #FFFFFF;  /* raised figure/card */
+  --ink-900:   #1C1B19;  /* primary text */
+  --ink-600:   #5E5B55;  /* muted text (warm gray) */
+  --ink-400:   #8B877F;  /* disabled / faint */
+  --line-200:  #E8E5DF;  /* hairline subtle */
+  --line-300:  #D6D2CA;  /* hairline strong */
+  --blue-600:  #2453D6;  /* editorial interactive blue */
+  --blue-50:   #EEF2FE;  /* accent tint bg */
+  --green-700: #176B43;  /* gain / positive contribution */
+  --green-50:  #E9F4EE;
+  --red-700:   #B4321F;  /* loss / negative contribution */
+  --red-50:    #FBECE8;
+  --amber-700: #8A6100;  /* caution / tentative */
+  --amber-50:  #FBF1DC;
+
+  /* --- Color · semantic roles (components consume THESE) ------------------- */
+  /* Surfaces (each with a paired foreground) */
+  --color-bg:            var(--paper-50);
+  --color-bg-foreground: var(--ink-900);   /* 14.8:1 ✓ */
+  --color-surface:            var(--paper-0);
+  --color-surface-foreground: var(--ink-900);
+  --color-surface-sunken:     var(--paper-100);
+
+  /* Text */
+  --color-text:          var(--ink-900);   /* on bg/surface: ~14:1 ✓ body */
+  --color-text-muted:    var(--ink-600);   /* ~5.6:1 ✓ body */
+  --color-text-disabled: var(--ink-400);   /* decorative/inactive — exempt */
+
+  /* Borders */
+  --color-border-subtle: var(--line-200);
+  --color-border-strong: var(--line-300);  /* structural hairline (decorative — exempt from 3:1; editorial restraint). For a control whose border is its SOLE affordance, use --color-action (6.1:1). */
+  --color-focus-ring:    var(--blue-600);  /* 3:1 ✓ focus indicator */
+
+  /* Interaction (single accent — meaning: "interactive / the explainer's voice") */
+  --color-action:            var(--blue-600);   /* 5.6:1 on white ✓ */
+  --color-action-foreground: var(--paper-0);
+  --color-action-weak:       var(--blue-50);
+  --color-link:              var(--blue-600);
+  --color-selected:          var(--blue-50);
+
+  /* Status / meaning (each: fg + tint-bg; ALWAYS paired with a label/icon —
+     color alone is a WCAG 1.4.1 defect) */
+  --color-positive:    var(--green-700);   /* 5.5:1 ✓ — gain / + contribution */
+  --color-positive-bg: var(--green-50);
+  --color-negative:    var(--red-700);     /* 5.5:1 ✓ — loss / − contribution */
+  --color-negative-bg: var(--red-50);
+  --color-caution:     var(--amber-700);   /* 5.2:1 ✓ — tentative / caution */
+  --color-caution-bg:  var(--amber-50);
+
+  /* Data-viz (the return waterfall + driver figures) — survive non-color encoding
+     (sign labels +/−, not hue alone) */
+  --viz-positive: var(--green-700);  /* collateral yield, risk premium */
+  --viz-negative: var(--red-700);    /* expected loss */
+  --viz-total:    var(--ink-900);    /* the resulting total bar */
+  --viz-grid:     var(--line-200);
+  --viz-axis:     var(--ink-600);
+
+  /* --- Spacing · 8pt grid (4px sub-grid). Lean to the GENEROUS end --------- */
+  --space-1: 4px;    /* sub-grid: hairline gaps, icon nudges */
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;   /* base rhythm */
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;   /* sub-section breaks */
+  --space-8: 64px;   /* section breaks */
+  --space-9: 96px;   /* major editorial breaks */
+  --measure: 68ch;   /* reading line-length cap — reading-first */
+
+  /* --- Typography · reading-first prose scale (size / line-height / weight) -- */
+  /* Body 17px @ 1.6 survives user line-height override to 1.5 (WCAG 1.4.12). */
+  --text-display:  2.5rem;   --lh-display: 1.1;   /* 40px hero */
+  --text-h1:       1.875rem; --lh-h1:      1.15;  /* 30px */
+  --text-h2:       1.375rem; --lh-h2:      1.25;  /* 22px */
+  --text-h3:       1.125rem; --lh-h3:      1.3;   /* 18px */
+  --text-lede:     1.25rem;  --lh-lede:    1.5;   /* 20px intro paragraph */
+  --text-body:     1.0625rem;--lh-body:    1.6;   /* 17px reading body */
+  --text-small:    0.875rem; --lh-small:   1.5;   /* 14px source line / sidenote */
+  --text-label:    0.8125rem;--lh-label:   1.4;   /* 13px eyebrow/label */
+  --weight-regular: 400;
+  --weight-medium:  500;
+  --weight-semibold:600;
+  --tracking-label: 0.04em;  /* uppercase eyebrows only */
+  --tracking-display: -0.01em;  /* large display headline refinement only */
+
+  /* --- Radius (restrained / editorial) ------------------------------------ */
+  --radius-none: 0;
+  --radius-sm:   4px;
+  --radius-md:   8px;
+  --radius-lg:   14px;
+  --radius-full: 999px;
+
+  /* --- Border widths ------------------------------------------------------ */
+  --border-hairline: 1px;   /* default — heavy borders read AI-generic */
+  --border-strong:   2px;   /* focus ring / emphasis only */
+
+  /* --- Elevation (editorial: prefer hairlines; shadows are faint) ---------- */
+  --shadow-sm: 0 1px 2px rgba(28, 27, 25, 0.06);
+  --shadow-md: 0 4px 16px rgba(28, 27, 25, 0.08);
+
+  /* --- Motion (CSS-only; honor reduced-motion below) ---------------------- */
+  --motion-fast: 120ms;
+  --motion-base: 200ms;
+  --motion-slow: 320ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* --- State tokens ------------------------------------------------------- */
+  --state-hover-tint:  rgba(36, 83, 214, 0.06);  /* faint accent wash */
+  --state-skeleton:    var(--paper-100);
+  --state-overlay:     rgba(28, 27, 25, 0.32);    /* backdrop */
+
+  /* --- Z-index ladder ----------------------------------------------------- */
+  --z-base:     0;
+  --z-sticky:   100;
+  --z-dropdown: 200;
+  --z-modal:    300;
+  --z-toast:    400;
+}
+
+/* Quantitative figures: tabular mono, right-aligned in table columns.
+   (Identifiers that merely look numeric — years, ranks — stay label-aligned.) */
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+td.num, th.num { text-align: right; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

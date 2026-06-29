@@ -1,0 +1,999 @@
+/* ============================================================================
+   cole — explainer.css
+   The cat-bond return explainer's COMPONENT + LAYOUT stylesheet.
+
+   This is NOT the token baseline. The token baseline is styles/globals.css —
+   the single committed source of truth the UI gates grade against. This file
+   CONSUMES those semantic tokens and is loaded AFTER globals.css so the cascade
+   resolves var(--…) against the :root block there.
+
+   HARD RULE (Codex LOW-19 / DESIGN §6): semantic tokens ONLY. No raw hex in the
+   color domain; no raw px in the spacing/layout domain. The only off-token units
+   here are line-heights (unitless), reading caps in ch/rem, and a couple of
+   intrinsic ratios — none of which are colors or 8pt-grid spacing. If a needed
+   value is missing, add a semantic token to globals.css first.
+
+   Archetype: editorial long-form (DESIGN §0 / UI-SPEC S1) — a single warm-paper
+   reading column, data figures as punctuation, generous section rhythm leaning
+   to the --space-7..-9 end of the scale.
+   ========================================================================== */
+
+/* --- S1 · article / reading shell --------------------------------------- */
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
+  font-weight: var(--weight-regular);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.shell {
+  /* Header band shares the dashboard band's geometry (80rem, centered, same
+     padding-inline) so the intro left-aligns to the SAME content edge as the
+     KPIs/dashboard below it — not indented in a narrow centered reading band.
+     The lede spans this full band (no reading-measure cap) so its right edge
+     lines up with the provisional banner below — operator's deliberate choice. */
+  max-width: 80rem;
+  box-sizing: border-box;
+  margin-inline: auto;
+  padding-inline: var(--space-5);
+  /* Tighter top so the cockpit (KPI strip + hero) reads sooner — the page no
+     longer opens on 192px of dead space. Bottom is 0: the band's provisional
+     banner owns the gap below the lede (operator Gate-4: a 48px shell foot was
+     double-counting against the banner's own 32px, leaving an 80px chasm). */
+  padding-block: var(--space-7) 0;
+}
+/* Kill the first child's own top margin — it was stacking on the shell's
+   padding-block-start (header is .section → redundant 96px). */
+.shell > :first-child { margin-top: 0; }
+
+/* Operator Gate-4: ONE uniform vertical rhythm — major section breaks all at
+   --space-7 (48px), within-section steps at --space-5 (24px). Tight and crisp but
+   readable; no more 48/64/96 variance between sections. */
+.shell > * + * { margin-top: var(--space-5); }
+.section { margin-top: var(--space-7); }
+
+.eyebrow {
+  font-size: var(--text-label);
+  line-height: var(--lh-label);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  margin: 0 0 var(--space-2);
+}
+
+.headline {
+  font-size: var(--text-h1);
+  line-height: var(--lh-h1);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-display);
+  margin: 0;
+}
+
+.lede {
+  font-size: var(--text-lede);
+  line-height: var(--lh-lede);
+  font-weight: var(--weight-regular);
+  color: var(--color-text);
+  margin: var(--space-5) 0 0;
+  /* No reading-measure cap: the lede spans the full 80rem band so its right edge
+     lines up with the provisional banner / dashboard below (operator request). */
+  text-wrap: pretty; /* ponytail: native orphan guard — balances the last line */
+}
+
+.h1 { font-size: var(--text-h1); line-height: var(--lh-h1); font-weight: var(--weight-semibold); margin: 0; }
+.h2 { font-size: var(--text-h2); line-height: var(--lh-h2); font-weight: var(--weight-semibold); margin: 0 0 var(--space-4); }
+.h3 { font-size: var(--text-h3); line-height: var(--lh-h3); font-weight: var(--weight-semibold); margin: 0 0 var(--space-3); }
+
+.prose { margin: var(--space-5) 0 0; }
+.prose + .prose { margin-top: var(--space-4); }
+
+a {
+  color: var(--color-link);
+  text-underline-offset: 0.15em;
+}
+
+/* Visually-hidden (off-screen but in the a11y tree + textContent) — used for
+   icon-only control labels (e.g. the cite ⓘ summary text). */
+.visually-hidden {
+  position: absolute;
+  width: var(--border-hairline);
+  height: var(--border-hairline);
+  padding: 0;
+  margin: calc(-1 * var(--border-hairline));
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* --- S6 · provisional banner (page-level evidence status) ---------------- */
+.provisional-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  background: var(--color-caution-bg);
+  color: var(--color-text);
+  border-left: var(--border-strong) solid var(--color-caution);
+  border-radius: var(--radius-sm);
+  padding: var(--space-4) var(--space-5);
+  margin-top: var(--space-6);
+}
+.provisional-banner__mark {
+  flex: none;
+  font-size: var(--text-label);
+  line-height: var(--lh-label);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-caution);
+  background: var(--color-bg);
+  border: var(--border-hairline) solid var(--color-caution);
+  border-radius: var(--radius-full);
+  padding: var(--space-1) var(--space-3);
+  white-space: nowrap;
+}
+.provisional-banner__text {
+  font-size: var(--text-body); /* reading content — page status sentence, not a source line */
+  line-height: var(--lh-body);
+  margin: 0;
+}
+
+/* --- S2 · return-waterfall hero figure ----------------------------------- */
+.figure {
+  background: var(--color-surface);
+  border: var(--border-hairline) solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  margin: var(--space-6) 0 0;
+  box-shadow: var(--shadow-sm);
+}
+.figure__title {
+  font-size: var(--text-h3);
+  line-height: var(--lh-h3);
+  font-weight: var(--weight-semibold);
+  margin: 0 0 var(--space-1);
+}
+.figure__sub {
+  font-size: var(--text-body); /* reading content — describes the figure, not a one-line caption */
+  line-height: var(--lh-body);
+  color: var(--color-text-muted);
+  margin: 0 0 var(--space-5);
+}
+
+.waterfall {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  /* Operator Gate-4: a framed, tinted chart panel so the waterfall reads as a
+     deliberate figure, not floating bars. The shorter viewBox (set in render.js)
+     keeps the bars compact, not towering. */
+  background: var(--color-surface-sunken);
+  border: var(--border-hairline) solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  box-sizing: border-box;
+}
+.waterfall__bar {
+  /* Entrance: the ONE orchestrated motion (DESIGN §5). Resting state = final
+     (scaleY 1) so prefers-reduced-motion — globally forced to ~0ms — shows the
+     bars already settled, never half-built. */
+  transform-origin: var(--bar-origin, bottom);
+  animation: bar-rise var(--motion-slow) var(--ease-out) backwards;
+  animation-delay: var(--bar-delay, 0ms);
+}
+@keyframes bar-rise {
+  from { transform: scaleY(0); }
+  to   { transform: scaleY(1); }
+}
+/* Narrow (≤30rem) vertical build-up: bars grow horizontally, so the ONE
+   entrance scales on X from the bar's left edge. Same motion budget. */
+.waterfall__bar--h {
+  animation-name: bar-grow;
+}
+@keyframes bar-grow {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+/* On-chart primitives (operator Gate-4). SVG text font-size is set in user units
+   on the elements (render.js) so it scales with the chart; color is tokenized. */
+.waterfall__baseline { stroke: var(--color-border-strong); stroke-width: 1; }
+.waterfall__connector { stroke: var(--viz-grid); stroke-dasharray: var(--space-1) var(--space-1); stroke-width: 1; }
+.waterfall__vallabel { font-family: var(--font-mono); font-weight: var(--weight-semibold); fill: var(--color-text); }
+.waterfall__catlabel { font-family: var(--font-sans); fill: var(--color-text-muted); letter-spacing: var(--tracking-label); }
+.waterfall__nodata {
+  font-family: var(--font-sans);
+  font-size: var(--text-small);
+}
+
+/* The legend/labels sit OUTSIDE the role="img" svg (Codex MED-7). */
+.waterfall__legend {
+  list-style: none;
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+.waterfall__legend li {
+  display: grid;
+  grid-template-columns: max-content 1fr max-content;
+  align-items: baseline;
+  gap: var(--space-3);
+  /* Operator Gate-4: legend headings were too small — at reading size now. */
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
+}
+.waterfall__legend .sign { font-weight: var(--weight-semibold); }
+.waterfall__legend .sign--pos { color: var(--color-positive); }
+.waterfall__legend .sign--neg { color: var(--color-negative); }
+.waterfall__legend .sign--total { color: var(--viz-total); }
+.waterfall__legend .num { color: var(--color-text); font-size: var(--text-body); }
+/* Operator Gate-4: the ⓘ sits INLINE next to the leg name (not orphaned on its
+   own row). The panel itself floats (global .cite__panel popup), so no per-legend
+   overlay handling is needed. */
+.waterfall__label-main { display: inline; }
+.waterfall__legend .cite { margin-top: 0; }
+
+/* 07-03: the basis note's arithmetic line + its reachable cite share the sunken
+   panel; space the appended cite from the composed text above it. */
+.basis-note .cite { margin-top: var(--space-2); }
+
+/* Figure basis note + source line (S5/S7) — composed by render.js. */
+.basis-note {
+  background: var(--color-surface-sunken);
+  border-radius: var(--radius-md);
+  padding: var(--space-4) var(--space-5);
+  margin: var(--space-5) 0 0;
+  font-size: var(--text-small);
+  line-height: var(--lh-small);
+  color: var(--color-text);
+}
+.basis-note .num { color: var(--color-text); }
+
+figcaption {
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-small);
+  line-height: var(--lh-small);
+  color: var(--color-text-muted);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* --- S5 · cite affordance (inline ⓘ disclosure) -------------------------- */
+.cite {
+  display: inline-block;
+}
+.cite__btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  /* WCAG 2.5.8 — ≥24-CSS-unit hit area via 1.5rem, no raw spacing literal. */
+  min-width: 1.5rem;
+  min-height: 1.5rem;
+  padding: var(--space-1);
+  background: transparent;
+  border: var(--border-hairline) solid transparent;
+  border-radius: var(--radius-full);
+  color: var(--color-action);
+  cursor: pointer;
+  font: inherit;
+  line-height: var(--lh-small);
+}
+.cite__btn:hover { background: var(--color-action-weak); }
+.cite__btn:focus-visible {
+  outline: var(--border-strong) solid var(--color-focus-ring);
+  outline-offset: var(--space-1);
+}
+.cite__glyph { width: 1em; height: 1em; flex: none; fill: currentColor; }
+/* Operator Gate-4: the cite panel is a floating popup ANCHORED to its own ⓘ —
+   it opens right next to the button it belongs to (CSS anchor positioning; each
+   pair gets a unique anchor-name inline from render.js), consistently, instead of
+   expanding in-flow (distorting the table/tile) or jumping to screen center.
+   Same fixed width + content sizing for every cite. Closes via Escape /
+   outside-click (installDisclosureEnhancer). <details> structure unchanged, so the
+   a11y reach gates still hold.
+   DUAL-LAYER BY DESIGN (not redundant — do not collapse to one): this CSS owns
+   flash-free FIRST-PAINT placement (the panel is display:none until [open], so JS
+   cannot measure it until after open; position-area lands it next to its ⓘ with no
+   center→button jump), and it tracks scroll/resize while open for free. The JS
+   corrector owns only the EDGE-OVERFLOW rescue this engine needs (position-try does
+   not flip here). Different timing windows + failure modes. */
+.cite__panel {
+  position: fixed;
+  z-index: 1000; /* above all page content (no other element sets a stacking z) */
+  margin: 0;
+  width: min(340px, calc(100vw - 2 * var(--space-5)));
+  box-sizing: border-box;
+  /* scroll only if the panel would exceed the viewport (rare) — on normal screens
+     no cite scrolls, so they read consistently. */
+  max-height: calc(100vh - 2 * var(--space-5));
+  overflow: auto;
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: var(--border-hairline) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  font-size: var(--text-small);
+  line-height: var(--lh-small);
+  color: var(--color-text);
+  /* Fallback for browsers without anchor positioning: centered popup. */
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+@supports (position-area: bottom) {
+  .cite__panel {
+    /* anchored just below its ⓘ (position-anchor set inline per cite). Opens next
+       to the button it belongs to; a JS corrector (render.js) nudges it back when
+       a right-edge / low ⓘ would push the panel off-screen. */
+    position-area: bottom span-inline-end;
+    margin-block: var(--space-1);
+    left: auto;
+    top: auto;
+    transform: none;
+  }
+}
+.cite__panel dt {
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-muted);
+}
+.cite__panel dd { margin: 0 0 var(--space-3); }
+.cite__panel > div + div { margin-top: var(--space-3); }
+
+/* --- S3 · driver table --------------------------------------------------- */
+/* Caption is the section's description, so it hugs the h2 (operator Gate-4: the
+   space-6 top + the h2's own margin left a 32px heading→caption chasm). The h2's
+   bottom margin is tightened in the same scope so the two collapse to 8px. */
+.table-wrap { margin: var(--space-2) 0 0; }
+[data-slot="table-section"] > .h2 { margin-bottom: var(--space-2); }
+.driver-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-body);
+  /* Operator Gate-4: fixed, predictable columns so multi-line rows read clean
+     and consistent (auto layout made them ragged). Card mode (display:block
+     below the breakpoints) ignores table-layout/widths, so this only governs the
+     full-width table form. */
+  table-layout: fixed;
+}
+/* Widths on the THEAD row only: with table-layout:fixed the first row defines the
+   columns, and thead is display:none in card mode — so these never override the
+   card-mode `td { width:100% }` (which would clip the cite panel on mobile). */
+.driver-table th:nth-child(1) { width: 32%; } /* Driver */
+.driver-table th:nth-child(2) { width: 13%; } /* Direction */
+.driver-table th:nth-child(3) { width: 27%; } /* Rough magnitude */
+.driver-table th:nth-child(4) { width: 14%; } /* Confidence */
+.driver-table th:nth-child(5) { width: 14%; } /* Cite */
+.driver-table caption {
+  text-align: left;
+  font-size: var(--text-small);
+  line-height: var(--lh-small);
+  color: var(--color-text-muted);
+  margin: 0 0 var(--space-3);
+}
+.driver-table th {
+  text-align: left;
+  font-size: var(--text-label);
+  line-height: var(--lh-label);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: var(--border-hairline) solid var(--color-border-strong);
+}
+.driver-table th.num { text-align: right; }
+.driver-table td {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: var(--border-hairline) solid var(--color-border-subtle);
+  vertical-align: top;
+}
+.driver-table tbody tr:hover { background: var(--state-hover-tint); }
+.driver-table .driver-name { font-weight: var(--weight-semibold); }
+/* Wrap long driver names/defs so they never force a card past its (narrow,
+   container-sized) column in card mode. */
+.driver-table .driver-name,
+.driver-table .driver-def,
+.driver-table .magnitude-note { overflow-wrap: anywhere; }
+/* W3 — inline first-use jargon apposition, composed from the jg.* record.
+   Quiet editorial prose under the driver name; never a control. */
+.driver-table .driver-def {
+  display: block;
+  /* Operator Gate-4: the subtext must be SMALLER than the driver-name heading and
+     consistent with .magnitude-note (both --text-small) for one table hierarchy. */
+  font-size: var(--text-small);
+  line-height: var(--lh-small);
+  color: var(--color-text-muted);
+  margin-top: var(--space-1);
+  max-width: 60ch;
+}
+.driver-table .magnitude-note {
+  display: block;
+  font-size: var(--text-small);
+  line-height: var(--lh-small);
+  color: var(--color-text-muted);
+  margin-top: var(--space-1);
+}
+
+/* Direction cell — arrow + word + meaning color (never color alone). */
+.direction { display: inline-flex; align-items: baseline; gap: var(--space-1); white-space: nowrap; }
+.direction--raises { color: var(--color-positive); }
+.direction--lowers { color: var(--color-negative); }
+.direction--mixed,
+.direction--swings,
+.direction--weak,
+.direction--diagnostic { color: var(--color-text-muted); }
+.direction__arrow { font-weight: var(--weight-semibold); }
+.direction__word { color: var(--color-text); }
+
+/* Diagnostic "multiple" row — explicitly set apart from the causal drivers. */
+.driver-table tr.is-diagnostic { background: var(--color-surface-sunken); }
+.driver-table tr.is-diagnostic td { border-top: var(--border-hairline) solid var(--color-border-strong); }
+.diagnostic-tag {
+  display: inline-block;
+  font-size: var(--text-label);
+  line-height: var(--lh-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  margin-left: var(--space-2);
+}
+
+/* --- S6 · confidence pills (word + tint, never tint alone) --------------- */
+.confidence {
+  display: inline-block;
+  font-size: var(--text-label);
+  line-height: var(--lh-label);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  border: var(--border-hairline) solid transparent;
+}
+.confidence--confirmed { color: var(--color-positive); background: var(--color-positive-bg); border-color: var(--color-positive); }
+.confidence--tentative { color: var(--color-caution);  background: var(--color-caution-bg);  border-color: var(--color-caution); }
+.confidence--contested { color: var(--color-caution);  background: var(--color-caution-bg);  border-color: var(--color-caution); border-style: dashed; }
+
+/* --- S3 states · empty / loading / error / fallback ---------------------- */
+.state-block {
+  padding: var(--space-6);
+  border: var(--border-hairline) dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+.state-block__title {
+  font-size: var(--text-h3);
+  line-height: var(--lh-h3);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+  margin: 0 0 var(--space-2);
+}
+.state-block--error { border-color: var(--color-negative); color: var(--color-text); }
+.state-block--error .state-block__title { color: var(--color-negative); }
+
+.skeleton-row {
+  height: var(--space-6);
+  margin-top: var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--state-skeleton);
+  animation: skeleton-pulse var(--motion-slow) var(--ease-out) infinite alternate;
+}
+@keyframes skeleton-pulse { from { opacity: 1; } to { opacity: 0.55; } }
+
+/* The visible JSON.parse fallback (Codex LOW-12). */
+.parse-error {
+  background: var(--color-negative-bg);
+  border: var(--border-hairline) solid var(--color-negative);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  padding: var(--space-5);
+  margin-top: var(--space-6);
+}
+.parse-error__title { color: var(--color-negative); font-weight: var(--weight-semibold); margin: 0 0 var(--space-2); }
+
+/* --- S4 · inline jargon (dfn + button popovertarget + popover) ----------- */
+dfn {
+  font-style: normal;
+  border-bottom: var(--border-hairline) dotted var(--color-action);
+}
+.jargon-trigger {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* ≥24×24 hit area, no raw px. */
+  min-width: 1.5rem;
+  min-height: 1.5rem;
+  padding: 0 var(--space-1);
+  margin-left: var(--space-1);
+  background: transparent;
+  border: var(--border-hairline) solid transparent;
+  border-radius: var(--radius-full);
+  color: var(--color-action);
+  cursor: pointer;
+  font: inherit;
+  line-height: var(--lh-body);
+}
+.jargon-trigger:hover { background: var(--color-action-weak); }
+.jargon-trigger:focus-visible {
+  outline: var(--border-strong) solid var(--color-focus-ring);
+  outline-offset: var(--space-1);
+}
+.jargon-trigger__glyph { width: 1em; height: 1em; fill: currentColor; }
+
+.jargon-popover {
+  max-width: 32ch;
+  padding: var(--space-4);
+  border: var(--border-hairline) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-md);
+  font-size: var(--text-body); /* reading content — a definition the operator reads */
+  line-height: var(--lh-body);
+}
+.jargon-popover__term {
+  font-weight: var(--weight-semibold);
+  margin: 0 0 var(--space-1);
+}
+.jargon-popover__def { margin: 0; }
+
+/* Block-level always-visible fallback when popover API is unsupported. */
+.jargon-fallback {
+  display: none;
+  font-size: var(--text-body); /* reading content — the always-visible definition fallback */
+  line-height: var(--lh-body);
+  color: var(--color-text-muted);
+}
+@supports not (selector(:popover-open)) {
+  .jargon-fallback { display: block; margin-top: var(--space-2); }
+}
+
+/* --- S7 · callout / guardrail note --------------------------------------- */
+.callout {
+  background: var(--color-surface-sunken);
+  border-left: var(--border-strong) solid var(--color-caution);
+  border-radius: var(--radius-sm);
+  padding: var(--space-5);
+  margin: var(--space-6) 0 0;
+}
+.callout__label {
+  font-size: var(--text-label);
+  line-height: var(--lh-label);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-caution);
+  margin: 0 0 var(--space-2);
+}
+.callout__body { margin: 0; font-size: var(--text-body); line-height: var(--lh-body); } /* reading content — a key sourced caveat */
+
+/* Confidence-vocabulary legend (defines the controlled vocab inline). */
+.vocab-legend {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  padding: 0;
+  margin: var(--space-5) 0 0;
+  font-size: var(--text-small);
+  line-height: var(--lh-small);
+  color: var(--color-text-muted);
+}
+.vocab-legend li { display: flex; align-items: center; gap: var(--space-2); }
+
+/* --- Responsive contract ------------------------------------------------- */
+
+/* Tablet / mid — comfortable single column. Breakpoints in rem (UI-SPEC:
+   breakpoint values are legitimately off the spacing grid; expressed unit-clean
+   so the token-discipline lint stays green). 48rem ≈ tablet band. */
+@media (max-width: 48rem) {
+  .shell { padding-inline: var(--space-5); padding-block: var(--space-8) 0; }
+  .explainer-band { padding-inline: var(--space-5); }
+  .section { margin-top: var(--space-7); }
+}
+
+/* Narrow mobile (375-wide band) — shell/figure tuning + the SHARED driver-card
+   collapse. 30rem ≈ the narrow-mobile band. */
+@media (max-width: 30rem) {
+  .shell {
+    padding-inline: var(--space-4);
+    padding-block: var(--space-7) 0;
+  }
+  .explainer-band { padding-inline: var(--space-4); }
+  .figure { padding: var(--space-5); }
+}
+
+/* --- SHARED driver-table card collapse (UI-SPEC §1c-table / Pattern 3) -----
+   The card declarations are authored ONCE in this rule list and CONSUMED by
+   every trigger below (the ≤30rem viewport, the @container, and the
+   @supports-not viewport fallback) by repeating only the SHORT condition +
+   selector — the 35-line property block is never duplicated verbatim. The card
+   transform: head visually-hidden, rows → bordered cards, cells → labelled
+   grid rows from the data-label attribute render.js stamps. */
+@media (max-width: 30rem) {
+  .driver-table thead { display: none; }
+  .driver-table,
+  .driver-table tbody,
+  .driver-table tr,
+  .driver-table td { display: block; width: 100%; box-sizing: border-box; }
+  .driver-table tr {
+    border: var(--border-hairline) solid var(--color-border-subtle);
+    border-radius: var(--radius-md);
+    padding: var(--space-3) var(--space-4);
+    margin-top: var(--space-4);
+    background: var(--color-surface);
+  }
+  .driver-table td {
+    border: 0;
+    padding: var(--space-2) 0;
+    display: grid;
+    /* minmax(0, …) on BOTH tracks so a long driver-def can shrink below its
+       min-content size and wrap, instead of forcing the card past the column. */
+    grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: baseline;
+  }
+  .driver-table td.num { text-align: left; }
+  /* W3 def must span the full card row — otherwise grid auto-flow drops it into
+     the max-content label column and forces the card past the viewport. */
+  .driver-table td .driver-def { grid-column: 1 / -1; max-width: 100%; }
+  /* F3 (Gate-3 WARNING): the driver NAME + diagnostic tag must ALSO span the full
+     card row. Otherwise the long "Multiple (spread ÷ EL)" name flows into the
+     max-content label track and collapses to one char per line. */
+  .driver-table td .driver-name,
+  .driver-table td .diagnostic-tag { grid-column: 1 / -1; max-width: 100%; }
+  /* Per-cell label from the data-label attribute render.js stamps. */
+  .driver-table td::before {
+    content: attr(data-label);
+    font-size: var(--text-label);
+    line-height: var(--lh-label);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+}
+
+/* PRIMARY (C11): when the Lens-A COLUMN itself is narrow (it is, inside the
+   two-column band even on a 1152px+ viewport), the table cards up — keyed to
+   the CONTAINER, not the viewport (UI-SPEC §1c-table). Same card transform. */
+@container (max-width: 34rem) {
+  .driver-table thead { display: none; }
+  .driver-table,
+  .driver-table tbody,
+  .driver-table tr,
+  .driver-table td { display: block; width: 100%; box-sizing: border-box; }
+  .driver-table tr {
+    border: var(--border-hairline) solid var(--color-border-subtle);
+    border-radius: var(--radius-md);
+    padding: var(--space-3) var(--space-4);
+    margin-top: var(--space-4);
+    background: var(--color-surface);
+  }
+  .driver-table td {
+    border: 0;
+    padding: var(--space-2) 0;
+    display: grid;
+    /* minmax(0, …) on BOTH tracks so a long driver-def can shrink below its
+       min-content size and wrap, instead of forcing the card past the column. */
+    grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: baseline;
+  }
+  .driver-table td.num { text-align: left; }
+  .driver-table td .driver-def { grid-column: 1 / -1; max-width: 100%; }
+  /* F3 (Gate-3 WARNING): name + diagnostic tag span the full card row too. */
+  .driver-table td .driver-name,
+  .driver-table td .diagnostic-tag { grid-column: 1 / -1; max-width: 100%; }
+  .driver-table td::before {
+    content: attr(data-label);
+    font-size: var(--text-label);
+    line-height: var(--lh-label);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+}
+
+/* (Operator Gate-4) The former `@supports not (container-type)` fallback — which
+   forced card mode at ≥72rem on the assumption the table sat in a NARROW column —
+   was removed: the table is now full-width, so at ≥72rem it should be a TABLE.
+   Container queries are broadly supported and drive the card-collapse via the
+   .full-detail container; the ≤30rem @media above still cards-up on mobile even
+   with no container-query support. */
+
+/* ========================================================================
+   PLAN 02 — two-lens dashboard band (UI-SPEC §1) · tokens only
+   ====================================================================== */
+
+/* F2 — #explainer is the dashboard BAND: a SIBLING of .shell (not trapped in its
+   68ch --measure cap), centered and capped at 80rem with its own padding-inline
+   mirroring .shell's so it never touches the screen edge. NO 100vw / negative-
+   margin breakout (§1d). This is what lets each column reach ~580-620px at 1280. */
+.explainer-band {
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: var(--space-5);
+  /* Bottom block padding mirrors .shell's so the band (now a sibling, not a
+     .shell child) keeps a comfortable page-foot gap. The top gap is owned by the
+     provisional banner / .dashboard margins below. */
+  padding-block: 0 var(--space-9);
+  /* Box-sizing so the padding-inline is inside the 80rem cap, not added to it. */
+  box-sizing: border-box;
+}
+
+/* ============================================================================
+   COCKPIT ENTRANCE — KPI strip + hero waterfall (260628-cy6 redesign)
+   Tokens-only for color/spacing; rem appears solely as a sizing cap (same
+   convention as the 80rem band / 72rem breakpoint already in this file).
+   NEUTRAL emphasis on tiles — NO gain/loss color (a KPI must not imply good/bad).
+   ========================================================================== */
+.kpi-strip {
+  /* Explicit 1 → 2 → 4 columns (never an orphan 3-up that auto-fit would allow).
+     1fr tracks mean a tile never exceeds its share → no h-scroll at 375px. */
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+  margin-top: var(--space-7);
+}
+@media (min-width: 30rem) { .kpi-strip { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 60rem) { .kpi-strip { grid-template-columns: repeat(4, 1fr); } }
+.kpi-tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  background: var(--color-surface);
+  border: var(--border-hairline) solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  box-shadow: var(--shadow-sm);
+}
+/* Label + ⓘ cite share the top row (operator Gate-4: the info bubble sits next
+   to the heading, not pinned to the box bottom). */
+.kpi-tile__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.kpi-tile__label {
+  margin: 0;
+  font-size: var(--text-label);
+  line-height: var(--lh-label);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+.kpi-tile__val {
+  /* Scannable headline number — neutral ink, NEVER gain-green/loss-red. Sized to
+     --text-h1 (down from --text-display): crisp and clean, not oversized next to
+     the hero (operator Gate-4). No negative tracking — it cramps tabular numerals. */
+  font-size: var(--text-h1);
+  line-height: var(--lh-h1);
+  color: var(--color-text);
+}
+.kpi-tile__cite { flex: none; }
+
+/* Hero waterfall — the dominant entrance figure. A centered, capped focal card
+   (≈46rem) rather than the half-width column it was trapped in before, so the
+   page's main chart actually reads as the hero. The SVG fills the card. */
+.hero-waterfall { margin-top: var(--space-7); }
+.hero-waterfall > .figure { max-width: 46rem; margin-inline: auto; }
+
+/* The dashboard fills its band (the band, not the dashboard, owns the inset +
+   centering now). Capped + CENTERED, NOT a viewport-width / negative-margin
+   breakout (§1d). */
+.dashboard {
+  width: 100%;
+  margin-inline: auto;
+  margin-top: var(--space-7);
+}
+
+/* Two equal columns ≥72rem; stacked (A then B, source order) below 72rem.
+   min-width:0 children so a wide figure/select/label never blows a track
+   past its column (§1b containment). */
+.dashboard-grid {
+  display: grid;
+  gap: var(--space-7);
+}
+.dashboard-grid > * { min-width: 0; }
+@media (min-width: 72rem) {
+  .dashboard-grid { grid-template-columns: 1fr 1fr; }
+}
+
+.lens { min-width: 0; }
+.lens > * + * { margin-top: var(--space-5); }
+/* Operator Gate-4: the eyebrow hugs its h2 (the generic --space-5 rhythm left
+   too big a gap between the column header lines). */
+.lens > .eyebrow + .h2 { margin-top: var(--space-2); }
+/* Within a lens, every block follows the one --space-5 rhythm (override the bigger
+   .section / .figure component margins) so the column spacing is uniform. */
+.lens .section, .lens .figure { margin-top: var(--space-5); }
+
+/* Full-width detail band below the two-lens cockpit (operator Gate-4: the driver
+   table reads cramped at half-width). container-type lives HERE now (moved off
+   .lens-a) so the driver-table card-collapse keys to this full-width band. */
+.full-detail {
+  margin-top: var(--space-7);
+  container-type: inline-size;
+}
+/* Uniform 48px between the table / guardrail / glossary; nothing above the first. */
+.full-detail > * { margin-top: 0; }
+.full-detail > * + * { margin-top: var(--space-7); }
+
+/* The caution eyebrow variant (Lens-B "ILLUSTRATIVE — NOT PRICING"). */
+.eyebrow--caution { color: var(--color-caution); }
+
+/* --- Chile worked-example figure (Lens A) -------------------------------- */
+.chile-figure__grid { margin: var(--space-4) 0 0; padding: 0; }
+.chile-figure__row {
+  /* Operator Gate-4: a shared 2-col grid (term | value) so every value pins to
+     the SAME right column and the percentages line up vertically — a flex
+     space-between let a tall wrapped term knock its value onto a second line. */
+  display: grid;
+  grid-template-columns: 1fr max-content;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: var(--border-hairline) solid var(--color-border-subtle);
+}
+.chile-figure__row:last-child { border-bottom: 0; }
+.chile-figure__term { font-weight: var(--weight-semibold); margin: 0; min-width: 0; } /* shrink/wrap rather than overflow the value column */
+.chile-figure__hint {
+  display: block;
+  font-weight: var(--weight-regular);
+  font-size: var(--text-body); /* reading content — explains what the figure means */
+  line-height: var(--lh-body);
+  color: var(--color-text-muted);
+}
+/* A parenthetical qualifier drops to its own line (operator Gate-4). */
+.chile-figure__hint-sub { display: block; }
+.chile-figure__val {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-self: end; /* pin to the shared right column so values align */
+  gap: var(--space-1);
+  white-space: nowrap;
+}
+.chile-figure__val .num { font-size: var(--text-body); color: var(--color-text); }
+
+/* --- Lens-B bond picker (§2a) -------------------------------------------- */
+.bond-picker { margin-top: var(--space-5); }
+.bond-picker__label {
+  display: block;
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
+  font-weight: var(--weight-semibold);
+  margin: 0 0 var(--space-2);
+}
+.bond-picker__select {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-surface);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-hairline) solid var(--color-action);
+  border-radius: var(--radius-md);
+  /* long option text truncates on the closed control; never widens the column. */
+  text-overflow: ellipsis;
+}
+.bond-picker__select:focus-visible {
+  outline: var(--border-strong) solid var(--color-focus-ring);
+  outline-offset: var(--space-1);
+}
+.bond-picker__select:disabled {
+  color: var(--color-text-disabled);
+  border-color: var(--color-border-strong);
+}
+
+/* --- Lens-B fitted-vs-actual figure (neutral/caution ONLY, C12) ---------- */
+.lensb-bars {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  /* Operator Gate-4: framed/tinted panel (matches the hero waterfall) + the
+     shorter viewBox (render.js) removes the dead space above the bars. */
+  background: var(--color-surface-sunken);
+  border: var(--border-hairline) solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  box-sizing: border-box;
+  margin-top: var(--space-3);
+}
+.lensb-nodata { font-family: var(--font-sans); font-size: var(--text-small); }
+.lensb-legend {
+  list-style: none;
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+.lensb-legend__row {
+  display: grid;
+  grid-template-columns: max-content 1fr max-content;
+  align-items: baseline;
+  gap: var(--space-3);
+  font-size: var(--text-small);
+  line-height: var(--lh-small);
+}
+.lensb-swatch {
+  width: var(--space-3);
+  height: var(--space-3);
+  border-radius: var(--radius-sm);
+  align-self: center;
+}
+/* Neutral ink for fitted; caution amber for actual. NEVER gain/loss color. */
+.lensb-swatch--fitted { background: var(--viz-axis); }
+.lensb-swatch--actual { background: var(--color-caution); }
+.lensb-legend__name { color: var(--color-text); }
+.lensb-legend .num { color: var(--color-text); }
+
+/* The descriptive readout — reading prose, --text-body (C9, never --text-small). */
+.lensb-readout {
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
+  color: var(--color-text);
+}
+.lensb-readout .num { color: var(--color-text); }
+.lensb-negation {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
+  color: var(--color-text-muted);
+}
+/* multiple text + its ⓘ on one line (operator Gate-4). */
+.lensb-multiple-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1);
+  margin-top: var(--space-3);
+}
+.lensb-multiple-row .lensb-cite-mount { flex: none; }
+.lensb-multiple {
+  margin: 0;
+  font-size: var(--text-small);
+  line-height: var(--lh-small);
+  color: var(--color-text-muted);
+}
+.lensb-multiple .num { color: var(--color-text); }
+.lensb-cite-mount { margin-top: 0; }
+/* C10 — the WB-PDF link wraps, never overflows its column. */
+.cite-link { overflow-wrap: anywhere; word-break: break-word; }
+/* F1 — inert fallback when a source URL fails the https/worldbank.org check:
+   plain muted text, no link affordance (it is NOT clickable). */
+.cite-link--inert { color: var(--color-text-muted); }
+
+/* --- Lens-B persistent caveat (C9 — at --text-body, NOT .callout__body's
+   --text-small). A caution treatment reusing .callout. ---------------------*/
+.lensb-caveat {
+  border-left: var(--border-strong) solid var(--color-caution);
+  background: var(--color-caution-bg);
+}
+.lensb-caveat__text {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
+  color: var(--color-text);
+}
